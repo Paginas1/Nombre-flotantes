@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firmas Mágicas Interactivas V1.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-ocean animated-bg" id="mainBody">
+
+    <div id="welcomeScreen" class="welcome-overlay">
+        <div class="welcome-content">
+            <h1 class="title-glow" style="font-family: 'Dancing Script', cursive; font-size: 80px; margin-bottom: 0;">Firmas Mágicas</h1>
+            <p style="font-size: 22px; color: #00ffcc; margin-top: 10px; margin-bottom: 40px; font-weight: bold; letter-spacing: 2px;">Creado por Jean</p>
+            <button id="btnEnterApp" class="action-btn epic-btn" style="font-size: 22px; padding: 15px 50px;">✨ Entrar a la Magia</button>
+        </div>
+    </div>
+
+    <button id="btnGlobalMute" class="global-mute-btn action-btn warning-btn">🔊 Sonido Activado</button>
+
+    <div id="ui-container" class="glass-panel">
+        <button id="btnOpenAdd" class="action-btn success-btn">✍️ Crear Firma</button>
+        <button id="btnViewAll" class="action-btn">👀 Mirar todas</button>
+        <button id="btnOpenAdmin" class="action-btn admin-btn">⚙️ Admin</button>
+    </div>
+
+    <div id="tank"></div>
+
+    <div id="modalAdd" class="modal hidden">
+        <div class="modal-content glass-panel" style="width: 400px;">
+            <h2 class="title-glow">Crear Firma</h2>
+            <p id="cooldownWarning" style="color: #ff4d4d; font-size: 12px; margin-top: -10px; display: none;">Debes esperar antes de crear otra firma.</p>
+            
+            <input type="text" id="inputWord" placeholder="Palabra o Nombre (Máx 15 letras)" maxlength="15">
+            <input type="text" id="inputAuthor" placeholder="Autor (Opcional)" maxlength="20">
+            
+            <div class="color-options">
+                <select id="selectColorType" class="premium-select">
+                    <option value="solid">🎨 Color Sólido (Gratis)</option>
+                    <option value="rgb">🌈 RGB Arcoíris (Premium)</option>
+                    <option value="neon">⚡ Neón Pulso (Premium)</option>
+                    <option value="gold">✨ Oro Brillante (Premium)</option>
+                    <option value="glitch">👾 Efecto Glitch (Premium)</option>
+                </select>
+                <div id="solidColorDiv">
+                    <input type="color" id="inputColor" value="#00ffcc" class="color-picker">
+                </div>
+                <input type="password" id="inputPremiumPwd" class="hidden" placeholder="Contraseña Premium (jean)">
+            </div>
+
+            <div class="sound-section glass-box">
+                <label>🎵 Sonido al hacer clic:</label>
+                <div style="display: flex; gap: 5px;">
+                    <select id="selectSound" style="flex: 1;">
+                        <option value="">(Sin sonido)</option>
+                        <option value="https://assets.mixkit.co/sfx/preview/mixkit-magical-twinkle-2144.mp3">✨ Campanilla Mágica</option>
+                        <option value="https://assets.mixkit.co/sfx/preview/mixkit-water-bubble-1317.mp3">💧 Burbuja de Agua</option>
+                        <option value="https://assets.mixkit.co/sfx/preview/mixkit-fairy-glitter-867.mp3">🧚 Polvo de Hadas</option>
+                        <option value="https://assets.mixkit.co/sfx/preview/mixkit-game-treasure-coin-2038.mp3">🪙 Moneda Brillante</option>
+                        <option value="https://assets.mixkit.co/sfx/preview/mixkit-magic-spell-873.mp3">🔮 Hechizo Oscuro</option>
+                    </select>
+                    <button id="btnPreviewSound" class="action-btn success-btn small-btn">▶️</button>
+                </div>
+            </div>
+
+            <div class="drawing-section glass-box">
+                <label>🎨 Añadir un dibujo secreto (Opcional):</label>
+                <canvas id="drawCanvas" width="300" height="120" style="background: white; border-radius: 10px; cursor: crosshair; touch-action: none; width: 100%;"></canvas>
+                <div style="display: flex; gap: 10px; justify-content: space-between; margin-top: 5px;">
+                    <input type="color" id="drawColor" value="#000000" style="width: 50px; height: 35px; border-radius: 5px; cursor: pointer;">
+                    <button id="btnClearCanvas" class="action-btn warning-btn small-btn">🗑️ Borrar</button>
+                </div>
+            </div>
+
+            <div class="modal-buttons" style="margin-top: 20px;">
+                <button id="btnSubmitSignature" class="action-btn epic-btn">✨ Hacer Flotar</button>
+                <button class="action-btn close-modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalInteract" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <h2 id="interactName" style="font-family: 'Dancing Script', cursive; font-size: 50px; margin: 0; text-shadow: 0 0 10px rgba(255,255,255,0.5);">Firma</h2>
+            <p id="interactAuthor" style="color: #00ffcc; font-size: 18px; margin: 5px 0 0 0;">Autor: Anónimo</p>
+            <p id="interactDate" style="color: #aaa; font-size: 12px; margin-top: 5px;"></p>
+            
+            <div id="interactDrawingContainer" class="hidden glass-box" style="margin: 15px 0;">
+                <img id="interactDrawing" src="" alt="Dibujo oculto" style="max-width: 100%; border-radius: 5px; background: white;">
+            </div>
+
+            <div class="reaction-buttons">
+                <button id="btnLike" class="action-btn success-btn small-btn">👍 <span id="likeCount">0</span></button>
+                <button id="btnDislike" class="action-btn warning-btn small-btn">👎 <span id="dislikeCount">0</span></button>
+            </div>
+
+            <div class="comments-section">
+                <ul id="commentsList" class="glass-box"></ul>
+                <input type="text" id="inputComment" placeholder="Escribe un comentario...">
+                <button id="btnSubmitComment" class="action-btn" style="width: 100%; margin-top: 5px;">Opinar</button>
+            </div>
+            
+            <button class="action-btn close-modal epic-btn" style="margin-top: 15px; width: 100%;">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modalAdminLogin" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <h2>Acceso Administrador</h2>
+            <input type="password" id="inputAdminPwd" placeholder="Contraseña de Administrador">
+            <div class="modal-buttons">
+                <button id="btnLoginAdmin" class="action-btn success-btn">Entrar</button>
+                <button class="action-btn close-modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalAdminPanel" class="modal hidden">
+        <div class="modal-content glass-panel" style="max-width: 500px;">
+            <h2 class="title-glow">Panel Supremo</h2>
+            
+            <div class="glass-box" style="margin-bottom: 15px; border: 1px solid #00ffcc;">
+                <h3 style="color:#00ffcc; margin-top:0;">💾 Seguridad de Datos</h3>
+                <p style="font-size: 12px;">Guarda una copia de tus firmas para no perderlas jamás.</p>
+                <div style="display: flex; gap: 10px;">
+                    <button id="btnExportData" class="action-btn success-btn" style="flex: 1;">📥 Descargar Backup</button>
+                    <label class="action-btn warning-btn" style="flex: 1; cursor: pointer;">
+                        📤 Cargar Backup
+                        <input type="file" id="fileImportData" accept=".json" style="display: none;">
+                    </label>
+                </div>
+            </div>
+
+            <div class="glass-box" style="margin-bottom: 15px;">
+                <h3>🌌 Cambiar Entorno</h3>
+                <select id="bgSelector">
+                    <option value="bg-ocean">Océano Profundo</option>
+                    <option value="bg-space">Espacio Estelar</option>
+                    <option value="bg-sunset">Atardecer Mágico</option>
+                    <option value="bg-aurora">Aurora Boreal (NUEVO)</option>
+                    <option value="bg-cyberpunk">Cyberpunk City (NUEVO)</option>
+                    <option value="bg-volcano">Volcán Activo (NUEVO)</option>
+                </select>
+                <button id="btnChangeBg" class="action-btn epic-btn" style="margin-top: 10px; width: 100%;">Aplicar Fondo</button>
+            </div>
+
+            <p>Gestor de Firmas:</p>
+            <ul id="adminSignatureList" class="admin-list glass-box"></ul>
+            <button class="action-btn close-modal" style="margin-top: 15px; width: 100%;">Cerrar Panel</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
